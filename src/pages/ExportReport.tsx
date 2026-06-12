@@ -40,7 +40,7 @@ import { noiseTypes } from '@/constants/noiseTypes';
 import { impactTags } from '@/constants/impactTags';
 import { locations } from '@/constants/locations';
 import { cn } from '@/lib/utils';
-import { getDurationText } from '@/utils/dateUtils';
+import { getDurationText, getLast7Days, getLast30Days, getDaysCount } from '@/utils/dateUtils';
 import { formatIntensity } from '@/utils/formatUtils';
 
 type RangeType = 'day' | 'week' | 'month' | 'custom';
@@ -960,25 +960,78 @@ ${styles}
                 </div>
 
                 {rangeType === 'custom' ? (
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <div className="flex items-center gap-1.5">
-                      <label className="text-xs text-slate-500">开始</label>
-                      <input
-                        type="date"
-                        value={customStart}
-                        onChange={(e) => setCustomStart(e.target.value)}
-                        className="px-3 py-1.5 text-sm border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
-                      />
+                  <div className="flex flex-col gap-3">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <div className="flex items-center gap-1.5">
+                        <label className="text-xs text-slate-500">开始</label>
+                        <input
+                          type="date"
+                          value={customStart}
+                          onChange={(e) => setCustomStart(e.target.value)}
+                          className="px-3 py-1.5 text-sm border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                        />
+                      </div>
+                      <span className="text-slate-400">—</span>
+                      <div className="flex items-center gap-1.5">
+                        <label className="text-xs text-slate-500">结束</label>
+                        <input
+                          type="date"
+                          value={customEnd}
+                          onChange={(e) => setCustomEnd(e.target.value)}
+                          className="px-3 py-1.5 text-sm border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                        />
+                      </div>
+                      <div className="flex items-center gap-1.5 ml-2 px-3 py-1.5 bg-primary/10 rounded-md">
+                        <Calendar className="w-3.5 h-3.5 text-primary" />
+                        <span className="text-sm font-medium text-primary">
+                          共 {getDaysCount(customStart, customEnd || customStart)} 天
+                        </span>
+                      </div>
                     </div>
-                    <span className="text-slate-400">—</span>
-                    <div className="flex items-center gap-1.5">
-                      <label className="text-xs text-slate-500">结束</label>
-                      <input
-                        type="date"
-                        value={customEnd}
-                        onChange={(e) => setCustomEnd(e.target.value)}
-                        className="px-3 py-1.5 text-sm border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
-                      />
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs text-slate-500">快捷选择：</span>
+                      <button
+                        onClick={() => {
+                          const { start, end } = getLast7Days();
+                          setCustomStart(start);
+                          setCustomEnd(end);
+                        }}
+                        className="px-2.5 py-1 text-xs bg-slate-100 hover:bg-primary/10 hover:text-primary text-slate-600 rounded-md transition-colors"
+                      >
+                        最近7天
+                      </button>
+                      <button
+                        onClick={() => {
+                          const { start, end } = getLast30Days();
+                          setCustomStart(start);
+                          setCustomEnd(end);
+                        }}
+                        className="px-2.5 py-1 text-xs bg-slate-100 hover:bg-primary/10 hover:text-primary text-slate-600 rounded-md transition-colors"
+                      >
+                        最近30天
+                      </button>
+                      <button
+                        onClick={() => {
+                          const start = startOfWeek(new Date(), { weekStartsOn: 1 });
+                          const end = endOfWeek(new Date(), { weekStartsOn: 1 });
+                          setCustomStart(format(start, 'yyyy-MM-dd'));
+                          setCustomEnd(format(end, 'yyyy-MM-dd'));
+                        }}
+                        className="px-2.5 py-1 text-xs bg-slate-100 hover:bg-primary/10 hover:text-primary text-slate-600 rounded-md transition-colors"
+                      >
+                        本周
+                      </button>
+                      <button
+                        onClick={() => {
+                          const start = startOfMonth(new Date());
+                          const end = endOfMonth(new Date());
+                          setCustomStart(format(start, 'yyyy-MM-dd'));
+                          setCustomEnd(format(end, 'yyyy-MM-dd'));
+                        }}
+                        className="px-2.5 py-1 text-xs bg-slate-100 hover:bg-primary/10 hover:text-primary text-slate-600 rounded-md transition-colors"
+                      >
+                        本月
+                      </button>
                     </div>
                   </div>
                 ) : (

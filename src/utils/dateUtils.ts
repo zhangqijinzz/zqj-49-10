@@ -15,6 +15,7 @@ import {
   isWithinInterval,
   parseISO,
   differenceInMinutes,
+  differenceInDays,
 } from 'date-fns';
 import { zhCN } from 'date-fns/locale';
 import type { NoiseRecord } from '@/types';
@@ -178,6 +179,33 @@ export const getLast7Days = (): { start: string; end: string } => {
     start: formatDate(start),
     end: formatDate(end),
   };
+};
+
+/**
+ * 获取最近30天的日期范围
+ *
+ * @returns { start: string, end: string } 起止日期（YYYY-MM-DD格式）
+ */
+export const getLast30Days = (): { start: string; end: string } => {
+  const end = new Date();
+  const start = addDays(end, -29); // 包含今天共30天
+  return {
+    start: formatDate(start),
+    end: formatDate(end),
+  };
+};
+
+/**
+ * 计算两个日期之间的天数（包含起止日期）
+ *
+ * @param startDate 起始日期（YYYY-MM-DD）
+ * @param endDate 结束日期（YYYY-MM-DD）
+ * @returns 天数
+ */
+export const getDaysCount = (startDate: string, endDate: string): number => {
+  const start = parse(startDate, DATE_FORMAT, new Date());
+  const end = parse(endDate, DATE_FORMAT, new Date());
+  return differenceInDays(end, start) + 1;
 };
 
 /**
